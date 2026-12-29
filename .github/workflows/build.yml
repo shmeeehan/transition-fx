@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Mac, os: macos-latest, pluginval: pluginval_macOS.zip }
+          - { name: Mac, os: macos-15-intel, pluginval: pluginval_macOS.zip }
           - { name: Windows, os: windows-latest, pluginval: pluginval_Windows.zip }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -36,6 +36,7 @@ jobs:
         run: |
           codesign --force --deep --sign - "$PLUGIN"
           codesign --verify --deep --strict "$PLUGIN"
+          lipo "$PLUGIN/Contents/MacOS/Transition FX" -verify_arch arm64 x86_64
 
       - name: Check it behaves in a plugin host
         run: |
