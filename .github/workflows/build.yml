@@ -1,0 +1,64 @@
+name: Build plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac, os: macos-latest, pluginval: pluginval_macOS.zip }
+          - { name: Windows, os: windows-latest, pluginval: pluginval_Windows.zip }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLUGIN: build/TransitionFX_artefacts/Release/VST3/Transition FX.vst3
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compile
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --target TransitionFX_VST3 --parallel 3
+
+      - name: Sign for local use (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --deep --sign - "$PLUGIN"
+          codesign --verify --deep --strict "$PLUGIN"
+
+      - name: Check it behaves in a plugin host
+        run: |
+          curl -fsSL -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pluginval }}"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            ditto -x -k pluginval.zip .
+            ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate "$PWD/$PLUGIN"
+          else
+            7z x -y pluginval.zip > /dev/null
+            ./pluginval.exe --strictness-level 5 --validate-in-process --validate "$(cygpath -w "$PWD/$PLUGIN")"
+          fi
+
+      - name: Package
+        run: |
+          mkdir out
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            ditto -c -k --keepParent "$PLUGIN" "out/Transition FX Mac.zip"
+          else
+            cp -r "$PLUGIN" out/
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Transition FX ${{ matrix.name }}
+          path: out
+          if-no-files-found: error
