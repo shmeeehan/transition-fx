@@ -1,6 +1,6 @@
 # Transition FX
 
-A one-knob DJ transition effect for Ableton Live (VST3, Mac and Windows).
+A one-knob DJ transition effect for Ableton Live (VST3, built for Windows; the code also supports Mac).
 
 | Control | What it does |
 |---|---|
@@ -12,7 +12,7 @@ Double-click the knob to return to 0%.
 ## Get the plugin
 
 1. Open the **Actions** tab and click the latest run with a green tick.
-2. Under **Artifacts**, download the Mac or Windows version and unzip it. The Mac download has a second zip inside.
+2. Under **Artifacts**, download **Transition FX Windows** and unzip it.
 3. Move `Transition FX.vst3` to:
    - Mac: `/Library/Audio/Plug-Ins/VST3/`
    - Windows: `C:\Program Files\Common Files\VST3\`

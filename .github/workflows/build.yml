@@ -13,7 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Mac, os: macos-15-intel, pluginval: pluginval_macOS.zip }
+          # Remove the "#" on the next line to build for Mac too.
+          # - { name: Mac, os: macos-15-intel, pluginval: pluginval_macOS.zip }
           - { name: Windows, os: windows-latest, pluginval: pluginval_Windows.zip }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
